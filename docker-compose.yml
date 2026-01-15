@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # ============= FRONTEND =============
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: fluxo_frontend_prod
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - URL_API=http://servidor:3001
+    restart: unless-stopped
+    depends_on:
+      - servidor
+    networks:
+      - fluxo-network
+
+  # ============= SERVIDOR (API) =============
+  servidor:
+    build:
+      context: ./servidor
+      dockerfile: Dockerfile
+    container_name: fluxo_servidor_prod
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORTA=3001
+      - CHAVE_SECRETA=${CHAVE_SECRETA:-chave_super_secreta_fluxo_2025}
+    volumes:
+      - ./servidor/banco_dados.db:/app/banco_dados.db
+    restart: unless-stopped
+    networks:
+      - fluxo-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/saude"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  fluxo-network:
+    driver: bridge

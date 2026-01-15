@@ -1,0 +1,29 @@
+# Node
+node_modules
+npm-debug.log
+.git
+.gitignore
+README.md
+.env
+.nyc_output
+coverage
+.coverage
+
+# Documentação
+docs/
+*.md
+DELIVERY_*
+DEPLOY_*
+EXECUTIVE_*
+FILES_*
+GUIA_*
+INDEX.md
+PROJECT_*
+QUICK_*
+ROADMAP.md
+SETUP_*
+STRUCTURE.md
+SUMMARY.md
+
+# Outros
+.dockerignore
