@@ -1,0 +1,23 @@
+{
+  "name": "fluxo-inteligente-servidor",
+  "version": "1.0.0",
+  "description": "Servidor Fluxo Inteligente - Gestão Financeira",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "keywords": ["fluxo", "inteligente", "finanças"],
+  "author": "Fluxo Inteligente",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.0",
+    "sqlite3": "^5.1.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.3",
+    "body-parser": "^1.20.2"
+  }
+}

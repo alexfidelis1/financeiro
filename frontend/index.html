@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluxo Inteligente - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container-login {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-entrar {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-entrar:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-entrar:active {
+            transform: translateY(0);
+        }
+
+        .mensagem {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 14px;
+            display: none;
+        }
+
+        .mensagem.sucesso {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .mensagem.erro {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .carregando {
+            display: none;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-login">
+        <div class="logo">
+            <h1>🎯 Fluxo Inteligente</h1>
+            <p>Gestão Financeira Inteligente</p>
+        </div>
+
+        <form id="formulario-login" onsubmit="fazerLogin(event)">
+            <div class="form-group">
+                <label for="nome_usuario">Usuário</label>
+                <input 
+                    type="text" 
+                    id="nome_usuario" 
+                    name="nome_usuario" 
+                    placeholder="Digite seu usuário"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="senha">Senha</label>
+                <input 
+                    type="password" 
+                    id="senha" 
+                    name="senha" 
+                    placeholder="Digite sua senha"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn-entrar">
+                Entrar
+            </button>
+        </form>
+
+        <div class="carregando" id="carregando">
+            <div class="spinner"></div>
+            <p>Autenticando...</p>
+        </div>
+
+        <div class="mensagem" id="mensagem"></div>
+
+        <div class="footer">
+            <p>© 2025 Fluxo Inteligente. Todos os direitos reservados.</p>
+        </div>
+    </div>
+
+    <script>
+        const URL_API = localStorage.getItem('url_api') || 'http://localhost:3001';
+
+        function mostrarMensagem(texto, tipo) {
+            const el = document.getElementById('mensagem');
+            el.textContent = texto;
+            el.className = `mensagem ${tipo}`;
+            el.style.display = 'block';
+        }
+
+        function ocultarMensagem() {
+            document.getElementById('mensagem').style.display = 'none';
+        }
+
+        async function fazerLogin(event) {
+            event.preventDefault();
+
+            const nome_usuario = document.getElementById('nome_usuario').value;
+            const senha = document.getElementById('senha').value;
+
+            document.getElementById('carregando').style.display = 'block';
+            document.getElementById('formulario-login').style.opacity = '0.5';
+            document.getElementById('formulario-login').style.pointerEvents = 'none';
+
+            try {
+                const resposta = await fetch(`${URL_API}/api/autenticacao/entrar`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ nome_usuario, senha })
+                });
+
+                const dados = await resposta.json();
+
+                if (dados.sucesso) {
+                    // Salvar token e usuário
+                    localStorage.setItem('token', dados.token);
+                    localStorage.setItem('usuario', JSON.stringify(dados.usuario));
+                    localStorage.setItem('url_api', URL_API);
+
+                    mostrarMensagem('✅ Login realizado! Redirecionando...', 'sucesso');
+
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                } else {
+                    mostrarMensagem(dados.mensagem, 'erro');
+                }
+            } catch (erro) {
+                console.error('Erro:', erro);
+                mostrarMensagem('❌ Erro ao conectar com o servidor. Verifique a URL da API.', 'erro');
+            } finally {
+                document.getElementById('carregando').style.display = 'none';
+                document.getElementById('formulario-login').style.opacity = '1';
+                document.getElementById('formulario-login').style.pointerEvents = 'auto';
+            }
+        }
+
+        // Verificar se já está autenticado
+        window.addEventListener('load', () => {
+            const token = localStorage.getItem('token');
+            if (token) {
+                window.location.href = 'dashboard.html';
+            }
+        });
+    </script>
+</body>
+</html>

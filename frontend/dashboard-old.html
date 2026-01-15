@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Fluxo Inteligente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+        }
+
+        .usuario-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .usuario-info .funcao {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .btn-sair {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-sair:hover {
+            background-color: #d32f2f;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .menu-principal {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .menu-btn {
+            background-color: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .menu-btn:hover {
+            background-color: #764ba2;
+        }
+
+        .menu-btn.ativo {
+            background-color: #764ba2;
+        }
+
+        .secao {
+            display: none;
+        }
+
+        .secao.ativa {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .resumo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .resumo-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .resumo-item h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .resumo-item .valor {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .formulario {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn-primary {
+            background-color: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background-color: #764ba2;
+        }
+
+        .tabela {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .tabela thead {
+            background-color: #f0f0f0;
+        }
+
+        .tabela th, .tabela td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tabela th {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .tabela tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .receita {
+            color: #4caf50;
+            font-weight: 600;
+        }
+
+        .despesa {
+            color: #f44336;
+            font-weight: 600;
+        }
+
+        .btn-acoes {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-editar, .btn-deletar {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-editar {
+            background-color: #2196f3;
+            color: white;
+        }
+
+        .btn-deletar {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .mensagem {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .mensagem.sucesso {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .mensagem.erro {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .carregando {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .filtros {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .filtros input, .filtros select {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .resumo-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .menu-principal {
+                overflow-x: auto;
+            }
+
+            .tabela {
+                font-size: 12px;
+            }
+
+            .tabela th, .tabela td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎯 Fluxo Inteligente - Dashboard</h1>
+        <div class="usuario-info">
+            <div>
+                <div id="nome-usuario">-</div>
+                <div class="funcao" id="funcao-usuario">-</div>
+            </div>
+            <button class="btn-sair" onclick="sair()">Sair</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="menu-principal">
+            <button class="menu-btn ativo" onclick="trocarSecao('resumo')">📊 Resumo</button>
+            <button class="menu-btn" onclick="trocarSecao('transacoes')">💰 Transações</button>
+            <button class="menu-btn" onclick="trocarSecao('criar-transacao')">➕ Nova Transação</button>
+            <button class="menu-btn" onclick="trocarSecao('relatorios')">📈 Relatórios</button>
+            <button class="menu-btn" onclick="trocarSecao('perfil')">👤 Meu Perfil</button>
+        </div>
+
+        <!-- Seção de Resumo -->
+        <div id="resumo" class="secao ativa">
+            <div class="card">
+                <h2>📊 Resumo Financeiro</h2>
+                <div class="resumo-grid">
+                    <div class="resumo-item">
+                        <h3>Receitas</h3>
+                        <div class="valor" id="total-receitas">R$ 0,00</div>
+                    </div>
+                    <div class="resumo-item">
+                        <h3>Despesas</h3>
+                        <div class="valor" id="total-despesas">R$ 0,00</div>
+                    </div>
+                    <div class="resumo-item">
+                        <h3>Saldo</h3>
+                        <div class="valor" id="saldo">R$ 0,00</div>
+                    </div>
+                </div>
+                <div class="filtros">
+                    <input type="number" id="filtro-mes" min="1" max="12" placeholder="Mês (1-12)">
+                    <input type="number" id="filtro-ano" min="2020" max="2030" placeholder="Ano">
+                    <button class="btn-primary" onclick="carregarResumo()">Filtrar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção de Transações -->
+        <div id="transacoes" class="secao">
+            <div class="card">
+                <h2>💰 Minhas Transações</h2>
+                <div id="mensagem-transacoes" class="mensagem"></div>
+                <div class="filtros">
+                    <input type="number" id="filtro-mes-transacoes" min="1" max="12" placeholder="Mês">
+                    <input type="number" id="filtro-ano-transacoes" min="2020" max="2030" placeholder="Ano">
+                    <button class="btn-primary" onclick="carregarTransacoes()">Filtrar</button>
+                </div>
+                <div id="lista-transacoes"></div>
+            </div>
+        </div>
+
+        <!-- Seção de Criar Transação -->
+        <div id="criar-transacao" class="secao">
+            <div class="card">
+                <h2>➕ Nova Transação</h2>
+                <div id="mensagem-criar" class="mensagem"></div>
+                <form onsubmit="criarTransacao(event)" class="formulario">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tipo">Tipo</label>
+                            <select id="tipo" required>
+                                <option value="despesa">Despesa</option>
+                                <option value="receita">Receita</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="categoria">Categoria</label>
+                            <input type="text" id="categoria" placeholder="Ex: Alimentação" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="valor">Valor (R$)</label>
+                            <input type="number" id="valor" step="0.01" placeholder="0,00" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="data">Data</label>
+                            <input type="date" id="data" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="descricao">Descrição</label>
+                        <textarea id="descricao" placeholder="Descreva a transação" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">💾 Salvar Transação</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Seção de Relatórios -->
+        <div id="relatorios" class="secao">
+            <div class="card">
+                <h2>📈 Gastos por Categoria</h2>
+                <div class="filtros">
+                    <input type="number" id="filtro-mes-relatorio" min="1" max="12" placeholder="Mês">
+                    <input type="number" id="filtro-ano-relatorio" min="2020" max="2030" placeholder="Ano">
+                    <button class="btn-primary" onclick="carregarRelatorio()">Filtrar</button>
+                </div>
+                <div id="relatorio-conteudo"></div>
+            </div>
+        </div>
+
+        <!-- Seção de Perfil -->
+        <div id="perfil" class="secao">
+            <div class="card">
+                <h2>👤 Meu Perfil</h2>
+                <div id="mensagem-perfil" class="mensagem"></div>
+                <div id="dados-perfil"></div>
+                <h3 style="margin-top: 20px;">Alterar Senha</h3>
+                <form onsubmit="alterarSenha(event)" class="formulario">
+                    <div class="form-group">
+                        <label for="nova-senha">Nova Senha</label>
+                        <input type="password" id="nova-senha" placeholder="Digite a nova senha" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmar-senha">Confirmar Senha</label>
+                        <input type="password" id="confirmar-senha" placeholder="Confirme a senha" required>
+                    </div>
+                    <button type="submit" class="btn-primary">🔒 Alterar Senha</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const URL_API = localStorage.getItem('url_api') || 'http://localhost:3001';
+        const token = localStorage.getItem('token');
+        let usuarioAtual = JSON.parse(localStorage.getItem('usuario'));
+
+        // Verificar autenticação
+        window.addEventListener('load', () => {
+            if (!token) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('nome-usuario').textContent = usuarioAtual.nome_completo;
+            document.getElementById('funcao-usuario').textContent = usuarioAtual.funcao;
+
+            // Definir datas padrão
+            const hoje = new Date();
+            document.getElementById('filtro-mes').value = hoje.getMonth() + 1;
+            document.getElementById('filtro-ano').value = hoje.getFullYear();
+            document.getElementById('filtro-mes-transacoes').value = hoje.getMonth() + 1;
+            document.getElementById('filtro-ano-transacoes').value = hoje.getFullYear();
+            document.getElementById('filtro-mes-relatorio').value = hoje.getMonth() + 1;
+            document.getElementById('filtro-ano-relatorio').value = hoje.getFullYear();
+            document.getElementById('data').value = hoje.toISOString().split('T')[0];
+
+            carregarResumo();
+            carregarTransacoes();
+            carregarPerfil();
+        });
+
+        function trocarSecao(secao) {
+            // Esconder todas as seções
+            document.querySelectorAll('.secao').forEach(el => {
+                el.classList.remove('ativa');
+            });
+            document.querySelectorAll('.menu-btn').forEach(el => {
+                el.classList.remove('ativo');
+            });
+
+            // Mostrar seção selecionada
+            document.getElementById(secao).classList.add('ativa');
+            event.target.classList.add('ativo');
+        }
+
+        function mostrarMensagem(idElemento, texto, tipo) {
+            const el = document.getElementById(idElemento);
+            el.textContent = texto;
+            el.className = `mensagem ${tipo}`;
+            el.style.display = 'block';
+        }
+
+        async function fazerRequisicao(url, metodo = 'GET', corpo = null) {
+            const opcoes = {
+                method: metodo,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            };
+
+            if (corpo) {
+                opcoes.body = JSON.stringify(corpo);
+            }
+
+            const resposta = await fetch(`${URL_API}${url}`, opcoes);
+            const dados = await resposta.json();
+
+            return dados;
+        }
+
+        async function carregarResumo() {
+            const mes = document.getElementById('filtro-mes').value;
+            const ano = document.getElementById('filtro-ano').value;
+
+            const dados = await fazerRequisicao(`/api/estatisticas/resumo?mes=${mes}&ano=${ano}`);
+
+            if (dados.sucesso) {
+                document.getElementById('total-receitas').textContent = `R$ ${formatarMoeda(dados.receitas)}`;
+                document.getElementById('total-despesas').textContent = `R$ ${formatarMoeda(dados.despesas)}`;
+                document.getElementById('saldo').textContent = `R$ ${formatarMoeda(dados.saldo)}`;
+            }
+        }
+
+        async function carregarTransacoes() {
+            const mes = document.getElementById('filtro-mes-transacoes').value;
+            const ano = document.getElementById('filtro-ano-transacoes').value;
+
+            const dados = await fazerRequisicao(`/api/transacoes?mes=${mes}&ano=${ano}`);
+
+            const lista = document.getElementById('lista-transacoes');
+
+            if (!dados.sucesso || dados.transacoes.length === 0) {
+                lista.innerHTML = '<p>Nenhuma transação encontrada.</p>';
+                return;
+            }
+
+            let html = '<table class="tabela"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th></tr></thead><tbody>';
+
+            dados.transacoes.forEach(t => {
+                const classe = t.tipo === 'receita' ? 'receita' : 'despesa';
+                html += `
+                    <tr>
+                        <td>${new Date(t.data_transacao).toLocaleDateString('pt-BR')}</td>
+                        <td>${t.descricao}</td>
+                        <td>${t.categoria}</td>
+                        <td><span class="${classe}">${t.tipo.toUpperCase()}</span></td>
+                        <td>R$ ${formatarMoeda(t.valor)}</td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            lista.innerHTML = html;
+        }
+
+        async function criarTransacao(event) {
+            event.preventDefault();
+
+            const corpo = {
+                descricao: document.getElementById('descricao').value,
+                valor: parseFloat(document.getElementById('valor').value),
+                tipo: document.getElementById('tipo').value,
+                categoria: document.getElementById('categoria').value,
+                data_transacao: document.getElementById('data').value
+            };
+
+            const dados = await fazerRequisicao('/api/transacoes', 'POST', corpo);
+
+            if (dados.sucesso) {
+                mostrarMensagem('mensagem-criar', '✅ Transação criada com sucesso!', 'sucesso');
+                event.target.reset();
+                const hoje = new Date();
+                document.getElementById('data').value = hoje.toISOString().split('T')[0];
+                setTimeout(() => {
+                    trocarSecao('transacoes');
+                    carregarTransacoes();
+                }, 1000);
+            } else {
+                mostrarMensagem('mensagem-criar', dados.mensagem, 'erro');
+            }
+        }
+
+        async function carregarRelatorio() {
+            const mes = document.getElementById('filtro-mes-relatorio').value;
+            const ano = document.getElementById('filtro-ano-relatorio').value;
+
+            const dados = await fazerRequisicao(`/api/estatisticas/por-categoria?mes=${mes}&ano=${ano}`);
+
+            const conteudo = document.getElementById('relatorio-conteudo');
+
+            if (!dados.sucesso || dados.dados.length === 0) {
+                conteudo.innerHTML = '<p>Nenhum dado disponível para o período selecionado.</p>';
+                return;
+            }
+
+            let html = '<table class="tabela"><thead><tr><th>Categoria</th><th>Quantidade</th><th>Total</th></tr></thead><tbody>';
+
+            dados.dados.forEach(d => {
+                html += `
+                    <tr>
+                        <td>${d.categoria}</td>
+                        <td>${d.quantidade}</td>
+                        <td>R$ ${formatarMoeda(d.total)}</td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            conteudo.innerHTML = html;
+        }
+
+        async function carregarPerfil() {
+            const dados = await fazerRequisicao('/api/autenticacao/perfil');
+
+            if (dados.sucesso) {
+                const perfil = document.getElementById('dados-perfil');
+                perfil.innerHTML = `
+                    <div class="formulario">
+                        <div class="form-group">
+                            <label>Nome Completo</label>
+                            <input type="text" value="${dados.usuario.nome_completo}" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Usuário</label>
+                            <input type="text" value="${dados.usuario.nome_usuario}" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" value="${dados.usuario.email}" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Função</label>
+                            <input type="text" value="${dados.usuario.funcao}" disabled>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        async function alterarSenha(event) {
+            event.preventDefault();
+
+            const novaSenha = document.getElementById('nova-senha').value;
+            const confirmarSenha = document.getElementById('confirmar-senha').value;
+
+            if (novaSenha !== confirmarSenha) {
+                mostrarMensagem('mensagem-perfil', '❌ As senhas não conferem', 'erro');
+                return;
+            }
+
+            const corpo = {
+                email: usuarioAtual.email,
+                nome_completo: usuarioAtual.nome_completo,
+                senha: novaSenha
+            };
+
+            const dados = await fazerRequisicao(`/api/usuarios/${usuarioAtual.id}`, 'PUT', corpo);
+
+            if (dados.sucesso) {
+                mostrarMensagem('mensagem-perfil', '✅ Senha alterada com sucesso!', 'sucesso');
+                event.target.reset();
+            } else {
+                mostrarMensagem('mensagem-perfil', dados.mensagem, 'erro');
+            }
+        }
+
+        function sair() {
+            if (confirm('Deseja realmente sair?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('usuario');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function formatarMoeda(valor) {
+            return parseFloat(valor).toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+    </script>
+</body>
+</html>

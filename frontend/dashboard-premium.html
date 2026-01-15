@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Fluxo Inteligente</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --primary-dark: #764ba2;
+            --success: #4caf50;
+            --danger: #f44336;
+            --warning: #ff9800;
+            --info: #2196f3;
+            --light: #f5f5f5;
+            --dark: #333;
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            animation: slideInDown 0.5s ease-out;
+        }
+
+        .usuario-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .usuario-info span {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: var(--transition);
+        }
+
+        .usuario-info span:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .btn-sair {
+            background: linear-gradient(135deg, var(--danger) 0%, #d32f2f 100%);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+        }
+
+        .btn-sair:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(244, 67, 54, 0.4);
+        }
+
+        .btn-sair:active {
+            transform: translateY(0);
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* ===== MENU PRINCIPAL ===== */
+        .menu-principal {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            animation: slideInUp 0.5s ease-out 0.1s both;
+        }
+
+        .menu-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 14px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+        }
+
+        .menu-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .menu-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        }
+
+        .menu-btn.ativo {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #5a3a7f 100%);
+            box-shadow: 0 8px 24px rgba(118, 75, 162, 0.4);
+        }
+
+        /* ===== SEÇÕES ===== */
+        .secao {
+            display: none;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        .secao.ativa {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 25px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .card h2::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), transparent);
+            border-radius: 1px;
+        }
+
+        /* ===== RESUMO GRID ===== */
+        .resumo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .resumo-item {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 28px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .resumo-item::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .resumo-item.receitas {
+            background: linear-gradient(135deg, var(--success) 0%, #45a049 100%);
+            box-shadow: 0 8px 24px rgba(76, 175, 80, 0.3);
+        }
+
+        .resumo-item.despesas {
+            background: linear-gradient(135deg, var(--danger) 0%, #d32f2f 100%);
+            box-shadow: 0 8px 24px rgba(244, 67, 54, 0.3);
+        }
+
+        .resumo-item.saldo {
+            background: linear-gradient(135deg, var(--info) 0%, #1976d2 100%);
+            box-shadow: 0 8px 24px rgba(33, 150, 243, 0.3);
+        }
+
+        .resumo-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 32px rgba(102, 126, 234, 0.4);
+        }
+
+        .resumo-item h3 {
+            font-size: 15px;
+            margin-bottom: 15px;
+            opacity: 0.9;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .resumo-item .valor {
+            font-size: 36px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            animation: countUp 0.6s ease-out;
+        }
+
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(20px, 20px); }
+        }
+
+        /* ===== FORMULÁRIO ===== */
+        .formulario {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 28px;
+            border-radius: var(--border-radius);
+            margin-bottom: 25px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: var(--dark);
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: var(--transition);
+            font-family: inherit;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+
+        input::placeholder {
+            color: #999;
+            font-style: italic;
+        }
+
+        .form-row, .form-row-3 {
+            display: grid;
+            gap: 20px;
+        }
+
+        .form-row {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+
+        .form-row-3 {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+
+        /* ===== BOTÕES ===== */
+        .btn-primary, .btn-secundario, .btn-editar, .btn-deletar, .btn-cancelar {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secundario {
+            background-color: #e0e0e0;
+            color: var(--dark);
+            width: 100%;
+        }
+
+        .btn-secundario:hover {
+            background-color: #d0d0d0;
+            transform: translateY(-2px);
+        }
+
+        .btn-editar {
+            background: linear-gradient(135deg, var(--info) 0%, #1976d2 100%);
+            color: white;
+            padding: 8px 14px;
+            font-size: 12px;
+            box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+        }
+
+        .btn-editar:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+        }
+
+        .btn-deletar {
+            background: linear-gradient(135deg, var(--danger) 0%, #d32f2f 100%);
+            color: white;
+            padding: 8px 14px;
+            font-size: 12px;
+            box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
+        }
+
+        .btn-deletar:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.4);
+        }
+
+        .btn-cancelar {
+            background-color: #9e9e9e;
+            color: white;
+            padding: 8px 14px;
+            font-size: 12px;
+        }
+
+        .btn-cancelar:hover {
+            background-color: #757575;
+        }
+
+        /* ===== TABELA ===== */
+        .tabela-container {
+            overflow-x: auto;
+            border-radius: 10px;
+        }
+
+        .tabela {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .tabela thead {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .tabela th, .tabela td {
+            padding: 16px;
+            text-align: left;
+        }
+
+        .tabela th {
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .tabela tbody tr {
+            border-bottom: 1px solid #e0e0e0;
+            transition: var(--transition);
+        }
+
+        .tabela tbody tr:hover {
+            background-color: #f9f9f9;
+            transform: scale(1.01);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .receita {
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        .despesa {
+            color: var(--danger);
+            font-weight: 700;
+        }
+
+        .btn-acoes {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        /* ===== MENSAGENS ===== */
+        .mensagem {
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 5px solid;
+            animation: slideInDown 0.3s ease-out;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .mensagem.sucesso {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border-left-color: var(--success);
+        }
+
+        .mensagem.erro {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border-left-color: var(--danger);
+        }
+
+        /* ===== LOADING ===== */
+        .carregando {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 20px;
+            border: 4px solid rgba(102, 126, 234, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .carregando p {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* ===== FILTROS ===== */
+        .filtros {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal.ativo {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: var(--border-radius);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideInUp 0.3s ease-out;
+        }
+
+        .modal-header {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            transition: var(--transition);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: var(--primary);
+            transform: rotate(90deg);
+        }
+
+        .modal-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        /* ===== CARDS CATEGORIA ===== */
+        .tabela-categorias {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .categoria-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .categoria-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
+            border-left-color: var(--primary-dark);
+        }
+
+        .categoria-card h4 {
+            color: var(--dark);
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .categoria-card .valor {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .categoria-card .quantidade {
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        /* ===== ANIMAÇÕES ===== */
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .usuario-info {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .form-row, .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-principal {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .resumo-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 25px;
+            }
+
+            .modal-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .tabela {
+                font-size: 12px;
+            }
+
+            .tabela th, .tabela td {
+                padding: 12px 8px;
+            }
+
+            .tabela-categorias {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <h1>🎯 Fluxo Inteligente</h1>
+        <div class="usuario-info">
+            <span>👤 <span id="usuario-nome"></span></span>
+            <span>🔷 <span id="usuario-funcao"></span></span>
+            <button class="btn-sair" onclick="fazerLogout()">🚪 Sair</button>
+        </div>
+    </div>
+
+    <!-- CONTAINER -->
+    <div class="container">
+        <!-- MENU -->
+        <div class="menu-principal">
+            <button class="menu-btn ativo" onclick="mostrarSecao('resumo')">📊 Resumo</button>
+            <button class="menu-btn" onclick="mostrarSecao('transacoes')">💰 Transações</button>
+            <button class="menu-btn" onclick="mostrarSecao('nova')">➕ Nova</button>
+            <button class="menu-btn" onclick="mostrarSecao('relatorios')">📈 Relatórios</button>
+            <button class="menu-btn" onclick="mostrarSecao('perfil')">👤 Perfil</button>
+        </div>
+
+        <!-- RESUMO -->
+        <div id="resumo" class="secao ativa">
+            <div class="card">
+                <h2>📊 Resumo Financeiro</h2>
+                <div id="mensagem-resumo" class="mensagem"></div>
+                <div id="carregando-resumo" class="carregando" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Carregando dados...</p>
+                </div>
+                <div class="resumo-grid" id="grid-resumo">
+                    <div class="resumo-item receitas">
+                        <h3>💰 Receitas</h3>
+                        <div class="valor" id="total-receitas">R$ 0,00</div>
+                    </div>
+                    <div class="resumo-item despesas">
+                        <h3>💸 Despesas</h3>
+                        <div class="valor" id="total-despesas">R$ 0,00</div>
+                    </div>
+                    <div class="resumo-item saldo">
+                        <h3>💵 Saldo</h3>
+                        <div class="valor" id="total-saldo">R$ 0,00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRANSAÇÕES -->
+        <div id="transacoes" class="secao">
+            <div class="card">
+                <h2>💰 Minhas Transações</h2>
+                <div id="mensagem-transacoes" class="mensagem"></div>
+
+                <div class="filtros">
+                    <input type="month" id="filtro-mes" onchange="carregarTransacoes()">
+                    <button class="btn-primary" onclick="carregarTransacoes()">🔄 Atualizar</button>
+                </div>
+
+                <div id="carregando-transacoes" class="carregando" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Carregando transações...</p>
+                </div>
+
+                <div class="tabela-container">
+                    <table class="tabela" id="tabela-transacoes">
+                        <thead>
+                            <tr>
+                                <th>📅 Data</th>
+                                <th>📝 Descrição</th>
+                                <th>🏷️ Categoria</th>
+                                <th>📌 Tipo</th>
+                                <th>💵 Valor</th>
+                                <th>⚙️ Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpo-transacoes">
+                            <tr><td colspan="6" style="text-align: center; color: #999;">Carregando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOVA TRANSAÇÃO -->
+        <div id="nova" class="secao">
+            <div class="card">
+                <h2>➕ Registrar Transação</h2>
+                <div id="mensagem-nova" class="mensagem"></div>
+
+                <div class="formulario">
+                    <form id="form-transacao" onsubmit="salvarTransacao(event)">
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label>📌 Tipo *</label>
+                                <select id="tipo" required onchange="atualizarCategorias()">
+                                    <option value="">Selecione...</option>
+                                    <option value="receita">💰 Receita (Ganho)</option>
+                                    <option value="despesa">💸 Despesa (Gasto)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>🏷️ Categoria *</label>
+                                <select id="categoria" required>
+                                    <option value="">Selecione o tipo</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>💵 Valor *</label>
+                                <input type="number" id="valor" placeholder="0,00" step="0.01" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>📝 Descrição *</label>
+                                <input type="text" id="descricao" placeholder="Ex: Salário, Compra" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>📅 Data *</label>
+                                <input type="date" id="data" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary">✅ Registrar Transação</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- RELATÓRIOS -->
+        <div id="relatorios" class="secao">
+            <div class="card">
+                <h2>📈 Relatórios por Categoria</h2>
+                <div id="mensagem-relatorios" class="mensagem"></div>
+
+                <div class="filtros">
+                    <input type="month" id="filtro-relatorio" onchange="carregarRelatorios()">
+                    <button class="btn-primary" onclick="carregarRelatorios()">🔄 Atualizar</button>
+                </div>
+
+                <div id="carregando-relatorios" class="carregando" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Gerando relatório...</p>
+                </div>
+
+                <div class="tabela-categorias" id="container-categorias"></div>
+            </div>
+        </div>
+
+        <!-- PERFIL -->
+        <div id="perfil" class="secao">
+            <div class="card">
+                <h2>👤 Meu Perfil</h2>
+                <div id="mensagem-perfil" class="mensagem"></div>
+
+                <div class="formulario">
+                    <div class="form-group">
+                        <label>👤 Usuário</label>
+                        <input type="text" id="perfil-usuario" disabled>
+                    </div>
+
+                    <div class="form-group">
+                        <label>✉️ Email</label>
+                        <input type="email" id="perfil-email" disabled>
+                    </div>
+
+                    <div class="form-group">
+                        <label>👨 Nome Completo</label>
+                        <input type="text" id="perfil-nome" disabled>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🔷 Função</label>
+                        <input type="text" id="perfil-funcao" disabled>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO -->
+    <div id="modal-editar" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>✏️ Editar Transação</span>
+                <button class="modal-close" onclick="fecharModal()">&times;</button>
+            </div>
+
+            <div id="mensagem-modal" class="mensagem"></div>
+
+            <form id="form-editar" onsubmit="atualizarTransacao(event)">
+                <input type="hidden" id="edit-id">
+
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label>📌 Tipo *</label>
+                        <select id="edit-tipo" required onchange="atualizarCategoriasModal()">
+                            <option value="receita">💰 Receita</option>
+                            <option value="despesa">💸 Despesa</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🏷️ Categoria *</label>
+                        <select id="edit-categoria" required></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>💵 Valor *</label>
+                        <input type="number" id="edit-valor" step="0.01" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>📝 Descrição *</label>
+                        <input type="text" id="edit-descricao" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>📅 Data *</label>
+                        <input type="date" id="edit-data" required>
+                    </div>
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="submit" class="btn-primary">💾 Salvar</button>
+                    <button type="button" class="btn-cancelar" onclick="fecharModal()">❌ Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const URL_API = localStorage.getItem('url_api') || 'http://localhost:3001';
+        let categorias = { receita: [], despesa: [] };
+
+        // ===== INICIALIZAÇÃO =====
+        window.addEventListener('load', () => {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'index.html';
+                return;
+            }
+            carregarPerfil();
+            carregarCategorias();
+            carregarResumo();
+            carregarTransacoes();
+            carregarRelatorios();
+            preencherDataAtual();
+        });
+
+        function preencherDataAtual() {
+            const hoje = new Date().toISOString().split('T')[0];
+            document.getElementById('data').value = hoje;
+
+            const mesAtual = new Date().toISOString().slice(0, 7);
+            document.getElementById('filtro-mes').value = mesAtual;
+            document.getElementById('filtro-relatorio').value = mesAtual;
+        }
+
+        function mostrarMensagem(elementId, texto, tipo) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.textContent = texto;
+            el.className = `mensagem ${tipo}`;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 5000);
+        }
+
+        // ===== PERFIL =====
+        async function carregarPerfil() {
+            try {
+                const resposta = await fetch(`${URL_API}/api/autenticacao/perfil`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+
+                const dados = await resposta.json();
+                if (dados.sucesso) {
+                    document.getElementById('usuario-nome').textContent = dados.usuario.nome_usuario;
+                    document.getElementById('usuario-funcao').textContent = dados.usuario.funcao;
+                    document.getElementById('perfil-usuario').value = dados.usuario.nome_usuario;
+                    document.getElementById('perfil-email').value = dados.usuario.email;
+                    document.getElementById('perfil-nome').value = dados.usuario.nome_completo;
+                    document.getElementById('perfil-funcao').value = dados.usuario.funcao;
+                }
+            } catch (erro) {
+                console.error('Erro:', erro);
+            }
+        }
+
+        // ===== CATEGORIAS =====
+        async function carregarCategorias() {
+            try {
+                const resposta = await fetch(`${URL_API}/api/categorias`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+
+                const dados = await resposta.json();
+                if (dados.sucesso) {
+                    categorias = { receita: [], despesa: [] };
+                    dados.categorias.forEach(cat => {
+                        if (cat.tipo === 'receita') categorias.receita.push(cat.nome);
+                        else categorias.despesa.push(cat.nome);
+                    });
+                }
+            } catch (erro) {
+                console.error('Erro:', erro);
+            }
+        }
+
+        function atualizarCategorias() {
+            const tipo = document.getElementById('tipo').value;
+            const select = document.getElementById('categoria');
+            select.innerHTML = '<option value="">Selecione...</option>';
+            const cats = tipo === 'receita' ? categorias.receita : categorias.despesa;
+            cats.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                select.appendChild(option);
+            });
+        }
+
+        function atualizarCategoriasModal() {
+            const tipo = document.getElementById('edit-tipo').value;
+            const select = document.getElementById('edit-categoria');
+            select.innerHTML = '';
+            const cats = tipo === 'receita' ? categorias.receita : categorias.despesa;
+            cats.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                select.appendChild(option);
+            });
+        }
+
+        // ===== RESUMO =====
+        async function carregarResumo() {
+            document.getElementById('carregando-resumo').style.display = 'block';
+            try {
+                const mesAtual = document.getElementById('filtro-mes').value;
+                const params = new URLSearchParams();
+                if (mesAtual) {
+                    const [ano, mes] = mesAtual.split('-');
+                    params.append('mes', mes);
+                    params.append('ano', ano);
+                }
+
+                const resposta = await fetch(`${URL_API}/api/estatisticas/resumo?${params}`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+
+                const dados = await resposta.json();
+                if (dados.sucesso) {
+                    document.getElementById('total-receitas').textContent = 
+                        'R$ ' + (dados.receitas || 0).toFixed(2).replace('.', ',');
+                    document.getElementById('total-despesas').textContent = 
+                        'R$ ' + (dados.despesas || 0).toFixed(2).replace('.', ',');
+                    document.getElementById('total-saldo').textContent = 
+                        'R$ ' + (dados.saldo || 0).toFixed(2).replace('.', ',');
+                }
+            } catch (erro) {
+                mostrarMensagem('mensagem-resumo', '❌ Erro ao carregar', 'erro');
+            } finally {
+                document.getElementById('carregando-resumo').style.display = 'none';
+            }
+        }
+
+        // ===== TRANSAÇÕES =====
+        async function carregarTransacoes() {
+            document.getElementById('carregando-transacoes').style.display = 'block';
+            try {
+                const mesAtual = document.getElementById('filtro-mes').value;
+                const params = new URLSearchParams();
+                if (mesAtual) {
+                    const [ano, mes] = mesAtual.split('-');
+                    params.append('mes', mes);
+                    params.append('ano', ano);
+                }
+
+                const resposta = await fetch(`${URL_API}/api/transacoes?${params}`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+
+                const dados = await resposta.json();
+                const tbody = document.getElementById('corpo-transacoes');
+                tbody.innerHTML = '';
+
+                if (dados.sucesso && dados.transacoes.length > 0) {
+                    dados.transacoes.forEach(t => {
+                        const tr = document.createElement('tr');
+                        const classeValor = t.tipo === 'receita' ? 'receita' : 'despesa';
+                        const simbolo = t.tipo === 'receita' ? '+' : '-';
+
+                        tr.innerHTML = `
+                            <td>${new Date(t.data_transacao).toLocaleDateString('pt-BR')}</td>
+                            <td>${t.descricao}</td>
+                            <td>${t.categoria}</td>
+                            <td>${t.tipo === 'receita' ? '💰 Receita' : '💸 Despesa'}</td>
+                            <td class="${classeValor}">${simbolo} R$ ${parseFloat(t.valor).toFixed(2).replace('.', ',')}</td>
+                            <td>
+                                <div class="btn-acoes">
+                                    <button class="btn-editar" onclick="abrirModalEditar(${t.id}, '${t.tipo}', '${t.categoria}', ${t.valor}, '${t.descricao}', '${t.data_transacao}')">✏️</button>
+                                    <button class="btn-deletar" onclick="deletarTransacao(${t.id})">🗑️</button>
+                                </div>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #999;">Nenhuma transação</td></tr>';
+                }
+            } catch (erro) {
+                mostrarMensagem('mensagem-transacoes', '❌ Erro', 'erro');
+            } finally {
+                document.getElementById('carregando-transacoes').style.display = 'none';
+            }
+        }
+
+        async function salvarTransacao(event) {
+            event.preventDefault();
+
+            const dados = {
+                tipo: document.getElementById('tipo').value,
+                categoria: document.getElementById('categoria').value,
+                valor: parseFloat(document.getElementById('valor').value),
+                descricao: document.getElementById('descricao').value,
+                data_transacao: document.getElementById('data').value
+            };
+
+            try {
+                const resposta = await fetch(`${URL_API}/api/transacoes`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(dados)
+                });
+
+                const resultado = await resposta.json();
+                if (resultado.sucesso) {
+                    mostrarMensagem('mensagem-nova', '✅ Transação registrada!', 'sucesso');
+                    document.getElementById('form-transacao').reset();
+                    preencherDataAtual();
+                    carregarTransacoes();
+                    carregarResumo();
+                    carregarRelatorios();
+                } else {
+                    mostrarMensagem('mensagem-nova', resultado.mensagem, 'erro');
+                }
+            } catch (erro) {
+                mostrarMensagem('mensagem-nova', '❌ Erro ao salvar', 'erro');
+            }
+        }
+
+        function abrirModalEditar(id, tipo, categoria, valor, descricao, data) {
+            document.getElementById('edit-id').value = id;
+            document.getElementById('edit-tipo').value = tipo;
+            document.getElementById('edit-valor').value = valor;
+            document.getElementById('edit-descricao').value = descricao;
+            document.getElementById('edit-data').value = data;
+            
+            atualizarCategoriasModal();
+            document.getElementById('edit-categoria').value = categoria;
+            document.getElementById('modal-editar').classList.add('ativo');
+        }
+
+        function fecharModal() {
+            document.getElementById('modal-editar').classList.remove('ativo');
+        }
+
+        async function atualizarTransacao(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('edit-id').value;
+            const dados = {
+                tipo: document.getElementById('edit-tipo').value,
+                categoria: document.getElementById('edit-categoria').value,
+                valor: parseFloat(document.getElementById('edit-valor').value),
+                descricao: document.getElementById('edit-descricao').value,
+                data_transacao: document.getElementById('edit-data').value
+            };
+
+            try {
+                const resposta = await fetch(`${URL_API}/api/transacoes/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(dados)
+                });
+
+                const resultado = await resposta.json();
+                if (resultado.sucesso) {
+                    mostrarMensagem('mensagem-modal', '✅ Atualizado!', 'sucesso');
+                    setTimeout(() => {
+                        fecharModal();
+                        carregarTransacoes();
+                        carregarResumo();
+                        carregarRelatorios();
+                    }, 1500);
+                } else {
+                    mostrarMensagem('mensagem-modal', resultado.mensagem, 'erro');
+                }
+            } catch (erro) {
+                mostrarMensagem('mensagem-modal', '❌ Erro', 'erro');
+            }
+        }
+
+        async function deletarTransacao(id) {
+            if (!confirm('Deletar esta transação?')) return;
+
+            try {
+                const resposta = await fetch(`${URL_API}/api/transacoes/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+
+                const resultado = await resposta.json();
+                if (resultado.sucesso) {
+                    mostrarMensagem('mensagem-transacoes', '✅ Deletada!', 'sucesso');
+                    carregarTransacoes();
+                    carregarResumo();
+                    carregarRelatorios();
+                } else {
+                    mostrarMensagem('mensagem-transacoes', resultado.mensagem, 'erro');
+                }
+            } catch (erro) {
+                mostrarMensagem('mensagem-transacoes', '❌ Erro', 'erro');
+            }
+        }
+
+        // ===== RELATÓRIOS =====
+        async function carregarRelatorios() {
+            document.getElementById('carregando-relatorios').style.display = 'block';
+            try {
+                const mesAtual = document.getElementById('filtro-relatorio').value;
+                const params = new URLSearchParams();
+                if (mesAtual) {
+                    const [ano, mes] = mesAtual.split('-');
+                    params.append('mes', mes);
+                    params.append('ano', ano);
+                }
+
+                const resposta = await fetch(`${URL_API}/api/estatisticas/por-categoria?${params}`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+
+                const dados = await resposta.json();
+                const container = document.getElementById('container-categorias');
+                container.innerHTML = '';
+
+                if (dados.sucesso && dados.dados.length > 0) {
+                    dados.dados.forEach(item => {
+                        const card = document.createElement('div');
+                        card.className = 'categoria-card';
+                        card.innerHTML = `
+                            <h4>${item.categoria}</h4>
+                            <div class="valor">R$ ${parseFloat(item.total).toFixed(2).replace('.', ',')}</div>
+                            <div class="quantidade">📊 ${item.quantidade} transação(ões)</div>
+                        `;
+                        container.appendChild(card);
+                    });
+                } else {
+                    container.innerHTML = '<p style="text-align: center; color: #999;">Sem dados</p>';
+                }
+            } catch (erro) {
+                mostrarMensagem('mensagem-relatorios', '❌ Erro', 'erro');
+            } finally {
+                document.getElementById('carregando-relatorios').style.display = 'none';
+            }
+        }
+
+        // ===== NAVEGAÇÃO =====
+        function mostrarSecao(id) {
+            document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
+            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('ativo'));
+
+            document.getElementById(id).classList.add('ativa');
+            event.target.classList.add('ativo');
+
+            if (id === 'resumo') carregarResumo();
+            if (id === 'transacoes') carregarTransacoes();
+            if (id === 'relatorios') carregarRelatorios();
+        }
+
+        // ===== LOGOUT =====
+        function fazerLogout() {
+            if (confirm('Sair do sistema?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('usuario');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Fechar modal ao clicar fora
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('modal-editar');
+            if (e.target === modal) fecharModal();
+        });
+    </script>
+</body>
+</html>
